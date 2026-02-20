@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uber Eats - 3D Isometric Animation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0A0A0B;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .isometric-scene {
+            width: 100%;
+            height: 100%;
+            max-width: 1000px;
+            max-height: 1000px;
+        }
+
+        /* Float Animations for Parallax Levitation */
+        @keyframes float-base {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes float-layer1 {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-30px); }
+        }
+        @keyframes float-layer2 {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-45px); }
+        }
+        @keyframes float-layer3 {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-60px); }
+        }
+        @keyframes shadow-scale {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(0.95); opacity: 0.3; }
+        }
+
+        .float-shadow { animation: shadow-scale 6s ease-in-out infinite; transform-origin: 400px 400px; }
+        .float-base   { animation: float-base 6s ease-in-out infinite; }
+        .float-screen { animation: float-layer1 6s ease-in-out infinite; }
+        .float-ui-1   { animation: float-layer2 6s ease-in-out infinite; }
+        .float-ui-2   { animation: float-layer3 6s ease-in-out infinite; }
+        
+        /* Map Styles */
+        .route-glow { stroke-width: 14px; stroke: #06C167; opacity: 0.15; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .route-path { stroke-width: 6px; stroke: #06C167; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+</head>
+<body>
+
+    <svg class="isometric-scene" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="15" />
+                <feOffset dx="0" dy="25" result="offsetblur" />
+                <feComponentTransfer>
+                    <feFuncA type="linear" slope="0.4" />
+                </feComponentTransfer>
+                <feMerge> 
+                    <feMergeNode />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+            <filter id="glow-light">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge>
+                    <feMergeNode in="coloredBlur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+            
+            <linearGradient id="phoneBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2A2B2D" />
+                <stop offset="100%" stop-color="#141516" />
+            </linearGradient>
+
+            <linearGradient id="screenBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#161719" />
+                <stop offset="100%" stop-color="#0D0E10" />
+            </linearGradient>
+
+            <linearGradient id="cardDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#242528" />
+                <stop offset="100%" stop-color="#1A1B1D" />
+            </linearGradient>
+
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#222325" stroke-width="1"/>
+            </pattern>
+
+            <!-- Predefined reusable map route layout (helps sync glow and stroke perfectly) -->
+            <path id="delivery-route" d="M 40,-180 L 40,135 Q 40,150 25,150 L -60,150" />
+        </defs>
+
+        <g transform="translate(400, 420)">
+            
+            <!-- Base Shadow Layer -->
+            <g class="float-shadow">
+                <g transform="translate(0, 80)">
+                    <g transform="scale(1, 0.5) rotate(45)">
+                        <rect x="-150" y="-300" width="300" height="600" rx="40" fill="#000" />
+                    </g>
+                </g>
+            </g>
+
+            <!-- Phone Glass Base Layer (Device Body) -->
+            <g class="float-base">
+                <g transform="translate(0, 20)">
+                    <g transform="scale(1, 0.5) rotate(45)">
+                        <rect x="-150" y="-300" width="300" height="600" rx="40" fill="url(#phoneBorder)" stroke="#111" stroke-width="2"/>
+                        <!-- Side buttons details -->
+                        <path d="M-150,-260 L-150,-200" stroke="#3A3B3C" stroke-width="3" stroke-linecap="round" />
+                        <path d="M-150,-180 L-150,-120" stroke="#3A3B3C" stroke-width="3" stroke-linecap="round" />
+                        <path d="M150,-220 L150,-140" stroke="#3A3B3C" stroke-width="3" stroke-linecap="round" />
+                    </g>
+                </g>
+            </g>
+
+            <!-- Screen Layer (Map & Graphics) -->
+            <g class="float-screen">
+                <g transform="translate(0, 0)">
+                    <g transform="scale(1, 0.5) rotate(45)">
+                        <!-- Screen Background -->
+                        <rect x="-142" y="-292" width="284" height="584" rx="34" fill="url(#screenBg)" />
+                        <!-- Subtle Map Grid -->
+                        <rect x="-142" y="-292" width="284" height="584" rx="34" fill="url(#grid)" />
+                        
+                        <!-- Decorative Parks -->
+                        <path d="M -142,-200 Q -50,-100 -142,0 Z" fill="#0E1E16" />
+                        <path d="M 142,40 Q 60,100 142,250 Z" fill="#0E1E16" />
+                        <!-- Decorative Water -->
+                        <path d="M -50,-292 Q 20,-200 -50,-50 Q -100,50 20,150 Q 80,200 142,292 L 142,-292 Z" fill="#0A121A" />
+                        
+                        <!-- Roads Framework -->
+                        <path d="M -142,-50 L 40,-50 L 40,150 L 142,150" stroke="#1A1B1D" stroke-width="16" fill="none" stroke-linejoin="round"/>
+                        <path d="M -60,-292 L -60,292" stroke="#111214" stroke-width="22" fill="none" />
+                        <path d="M -142,-180 L 142,-180" stroke="#111214" stroke-width="18" fill="none" />
+
+                        <!-- Dynamic L-Shape Route Path (Glowing) -->
+                        <use href="#delivery-route" class="route-glow" />
+                        <use href="#delivery-route" class="route-path" filter="url(#glow-light)" />
+
+                        <!-- Home Destination Marker (-60, 150) -->
+                        <g transform="translate(-60, 150)">
+                            <!-- Pulsing delivery area -->
+                            <circle cx="0" cy="0" r="28" fill="#06C167" opacity="0.1">
+                                <animate attributeName="r" values="18;38;18" dur="3s" repeatCount="indefinite" />
+                                <animate attributeName="opacity" values="0.25;0;0.25" dur="3s" repeatCount="indefinite" />
+                            </circle>
+                            <!-- House Base Icon -->
+                            <circle cx="0" cy="0" r="14" fill="#141516" stroke="#0D0E10" stroke-width="3" />
+                            <circle cx="0" cy="0" r="6" fill="#fff" />
+                        </g>
+
+                        <!-- Restaurant Origin Marker (40, -180) -->
+                        <g transform="translate(40, -180)">
+                            <circle cx="0" cy="0" r="16" fill="#06C167" stroke="#141516" stroke-width="4" />
+                            <circle cx="0" cy="0" r="5" fill="#141516" />
+                        </g>
+
+                        <!-- Moped/Car with AnimateMotion moving along the path -->
+                        <g filter="url(#shadow)">
+                            <!-- Car Base -->
+                            <circle cx="0" cy="0" r="12" fill="#ffffff" />
+                            <!-- Helmet/Driver Details -->
+                            <circle cx="0" cy="-2" r="6" fill="#141516" />
+                            <circle cx="0" cy="-2" r="2.5" fill="#06C167" />
+                            <animateMotion dur="5s" repeatCount="indefinite">
+                                <mpath href="#delivery-route" />
+                            </animateMotion>
+                        </g>
+                    </g>
+                </g>
+            </g>
+
+            <!-- Floating UI Layer 1: Elements closer to Map -->
+            <g class="float-ui-1">
+                <g transform="translate(0, -40)"> <!-- Static Z-height -->
+                    <g transform="scale(1, 0.5) rotate(45)">
+                        
+                        <!-- Floating Courier Status Card Tracking the Car perfectly -->
+                        <g>
+                            <g transform="translate(-55, -45)"> <!-- Card offset relative to the moving car -->
+                                <rect x="0" y="0" width="115" height="40" rx="20" fill="url(#cardDark)" stroke="#2E2F32" stroke-width="1.5" filter="url(#shadow)"/>
+                                <circle cx="20" cy="20" r="12" fill="#06C167" />
+                                <path d="M 16 20 L 19 23 L 24 17" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+                                <!-- Fake Text Lines -->
+                                <rect x="42" y="14" width="35" height="5" rx="2.5" fill="#E8E8E8" />
+                                <rect x="42" y="23" width="55" height="4" rx="2" fill="#888" />
+                            </g>
+                            <!-- The exact same motion path makes it follow the vehicle! -->
+                            <animateMotion dur="5s" repeatCount="indefinite">
+                                <mpath href="#delivery-route" />
+                            </animateMotion>
+                        </g>
+
+                    </g>
+                </g>
+            </g>
+
+            <!-- Floating UI Layer 2: Highest Status Banner Elements -->
+            <g class="float-ui-2">
+                <g transform="translate(0, -90)"> <!-- Max Z-height levitation -->
+                    <g transform="scale(1, 0.5) rotate(45)">
+                        
+                        <!-- Main Top "Preparing / Out for Delivery" Status Pill -->
+                        <g transform="translate(-100, -250)">
+                            <rect x="0" y="0" width="200" height="70" rx="24" fill="#ffffff" filter="url(#shadow)" />
+                            
+                            <!-- Green Icon Container -->
+                            <rect x="16" y="16" width="38" height="38" rx="14" fill="#E0F5EA" />
+                            <!-- Inner graphic (Checkmark) -->
+                            <path d="M 28 35 L 32 39 L 42 28" stroke="#06C167" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                            
+                            <!-- Mock text blocks -->
+                            <rect x="70" y="26" width="105" height="8" rx="4" fill="#141516" />
+                            <rect x="70" y="42" width="60" height="6" rx="3" fill="#888" />
+                            
+                            <!-- Small Accent Dot -->
+                            <circle cx="180" cy="35" r="4" fill="#06C167" opacity="0.8">
+                                <animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite" />
+                            </circle>
+                        </g>
+
+                    </g>
+                </g>
+            </g>
+
+        </g>
+    </svg>
+</body>
+</html>
